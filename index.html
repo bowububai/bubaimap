@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>博物不白 · 考古学文化时空图</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta property="og:title" content="博物不白 · 考古学文化时空图">
 <meta property="og:description" content="拖动时间轴，看两万年间中国考古学文化的此消彼长：91 个时间断面、198 条文化分期、1000 余处遗址点，分布面为学术示意范围。">
 <meta property="og:type" content="website">
@@ -689,7 +689,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
   /* 输入框、可编辑区恢复正常文本选择 */
   input,textarea,[contenteditable]{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text;}
-  html,body{height:100%;margin:0}
+  html,body{height:100%;margin:0;touch-action:manipulation}
   body{
     background:var(--bg);color:var(--ink);overflow:hidden;
     font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
@@ -2565,7 +2565,8 @@ function drawCities(key) {
 /* ---------------- map ---------------- */
 var map = L.map('map', {
   center: [34.5, 105], zoom: 4.5, minZoom: 4.5, maxZoom: 10, zoomSnap: .5,
-  zoomControl: false, attributionControl: false, worldCopyJump: false
+  zoomControl: false, attributionControl: false, worldCopyJump: false,
+  doubleClickZoom: false
 });
 /* 地形图覆盖范围即视野上限，避免缩小平移时露出图外空白（地形图 59.06–151.88E / 8.41–58.81N） */
 map.setMaxBounds([[8.407, 59.0625], [58.814, 151.875]]);
