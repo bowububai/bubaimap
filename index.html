@@ -720,6 +720,76 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .now .u{font-size:11.5px;color:var(--ink2);letter-spacing:.08em}
   .now .bc{font-size:13px;color:var(--ink3);letter-spacing:.02em;font-variant-numeric:tabular-nums}
   .now .r{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+
+  /* ===== 2026-12-31 左上角年代按钮 + 滚轮选择器 + 手机左右切帧 ===== */
+  .now-btn{
+    display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap;
+    background:transparent;border:1px solid transparent;border-radius:9px;
+    padding:5px 10px 6px;margin-left:-10px;cursor:pointer;color:inherit;
+    font-family:inherit;font-size:inherit;line-height:inherit;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .15s,border-color .15s;
+  }
+  .now-btn:focus{outline:none}
+  .now-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .now-btn:hover{background:var(--panel2);border-color:var(--line)}
+  .now-btn:active{background:#222a25}
+  .now-btn[aria-expanded="true"]{background:var(--panel2);border-color:var(--line)}
+  .now-btn .caret{display:inline-flex;align-self:center;margin-left:2px;opacity:.6;
+    transition:transform .18s,opacity .18s}
+  .now-btn[aria-expanded="true"] .caret{transform:rotate(180deg);opacity:.95}
+
+  /* 年代选择器：桌面 popover（手机端在媒体查询里改为底部 sheet） */
+  #yearPicker{
+    position:fixed;z-index:1200;width:268px;display:none;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 18px 46px rgba(0,0,0,.5);overflow:hidden;color:var(--ink);
+  }
+  #yearPicker.open{display:block}
+  .yp-head{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 14px 8px;font-size:11.5px;color:var(--ink3);letter-spacing:.04em}
+  .yp-close{border:0;background:transparent;color:var(--ink3);font-size:15px;line-height:1;
+    cursor:pointer;padding:2px 4px;border-radius:6px}
+  .yp-close:focus{outline:none}
+  .yp-close:hover{background:var(--panel2);color:var(--ink)}
+  .yp-body{position:relative}
+  .yp-wheel{position:relative;height:204px;overflow-y:auto;scroll-snap-type:y mandatory;
+    scrollbar-width:none;outline:none;overscroll-behavior:contain}
+  .yp-wheel::-webkit-scrollbar{display:none}
+  .yp-wheel .sp{height:80px}
+  .yp-wheel .it{height:44px;scroll-snap-align:center;display:flex;align-items:baseline;
+    justify-content:center;gap:7px;color:var(--ink2);opacity:.42;font-size:14px;line-height:44px;
+    cursor:pointer;transition:opacity .12s,color .12s}
+  .yp-wheel .it .yv{font-family:"Songti SC","Source Han Serif SC",serif;font-weight:700;
+    font-size:17px;font-variant-numeric:tabular-nums}
+  .yp-wheel .it .bc{font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+  .yp-wheel .it.on{color:var(--ink);opacity:1}
+  .yp-wheel .it.on .yv{color:var(--accent2);font-size:19px}
+  .yp-wheel .it.near{opacity:.66}
+  .yp-slot{position:absolute;left:10px;right:10px;top:80px;height:44px;pointer-events:none;
+    border-radius:9px;border:1px solid rgba(224,176,84,.35);background:rgba(224,176,84,.06);
+    box-shadow:inset 0 0 16px rgba(224,176,84,.06)}
+  .yp-fade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to bottom,var(--panel) 0%,rgba(21,26,23,0) 30%,
+      rgba(21,26,23,0) 70%,var(--panel) 100%)}
+  .yp-foot{padding:8px 14px 12px;border-top:1px solid var(--line);font-size:11px;color:var(--ink3)}
+
+  /* 手机端左右切帧按钮（桌面隐藏，媒体查询里放开） */
+  .edge-btn{
+    display:none;position:absolute;top:50%;transform:translateY(-50%);
+    width:44px;height:66px;border-radius:13px;border:1px solid rgba(234,228,212,.14);
+    background:rgba(21,26,23,.42);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    color:rgba(234,228,212,.86);align-items:center;justify-content:center;
+    cursor:pointer;padding:0;z-index:790;-webkit-tap-highlight-color:transparent;
+    transition:background .15s,opacity .15s,transform .1s;
+  }
+  .edge-btn.edge-l{left:8px}
+  .edge-btn.edge-r{right:8px}
+  .edge-btn:active{background:rgba(21,26,23,.72);transform:translateY(-50%) scale(.95)}
+  .edge-btn:focus{outline:none}
+  .edge-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .edge-btn[disabled]{opacity:.26;pointer-events:none}
+  .edge-btn svg{width:22px;height:22px;display:block}
   .cnt{
     font-size:12px;color:var(--ink2);background:var(--panel2);border:1px solid var(--line);
     padding:4px 9px;border-radius:20px;white-space:nowrap;
@@ -1024,12 +1094,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
     header .ctrl label.sw-city .lb2 .full{display:none}
     header .ctrl label.sw-city .lb2 .short{display:inline}
     header .ctrl .lb{display:none}
-    header .ctrl select{padding:4px 4px;font-size:11px;max-width:92px}
+    header .ctrl select{padding:4px 4px;font-size:11px;max-width:84px}
     header .brand b{font-size:14.5px;letter-spacing:.04em}
-    header .now{gap:6px}
+    header .now{gap:5px}
     header .now .y{font-size:21px}
     header .now .u{font-size:10.5px}
-    header .now .bc{font-size:11px}
+    header .now .bc{display:none}   /* 2026-12-31：窄屏隐藏「（前XXXX年）」，避免 360px 下挤爆；公元前在滚轮里每项带上 */
+    header .now-btn{gap:5px;padding:4px 6px 5px;margin-left:-6px}
 
     #side{
       position:fixed;top:0;right:0;bottom:0;width:64%;max-width:272px;z-index:1050;
@@ -1057,6 +1128,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .bar-num{display:none}
     .attr{bottom:4px;font-size:8.5px}
     .attr .credit{display:none}   /* 竖版一行放不下署名，名字已在页头与弹窗 */
+
+    /* 2026-12-31 手机端：左右半透明切帧按钮 + 年代选择器改底部 sheet */
+    .edge-btn{display:flex}
+    #yearPicker{
+      display:block;left:0 !important;right:0;bottom:0;top:auto !important;width:auto;
+      border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;
+      transform:translateY(102%);transition:transform .26s cubic-bezier(.2,.8,.3,1);
+      box-shadow:0 -14px 34px rgba(0,0,0,.55);
+    }
+    #yearPicker.open{transform:translateY(0)}
   }
 </style>
 <style>
@@ -1155,9 +1236,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="brand"><b>博物不白</b><span>考古学文化时空图</span></div>
     <div class="sep"></div>
     <div class="now">
-      <span class="y" id="bigYear">6800</span>
-      <span class="u">年前</span>
-      <span class="bc" id="bcTag" style="display:none"></span>
+      <button class="now-btn" id="yearBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="选择年代" title="点击选择年代">
+        <span class="y" id="bigYear">6800</span>
+        <span class="u">年前</span>
+        <span class="bc" id="bcTag" style="display:none"></span>
+        <svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <span class="r" id="range">距今 7000 – 6800 年</span>
     </div>
     <div class="cnt"><b id="cntNum">20</b> 个文化区域</div>
@@ -1187,6 +1271,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div id="stage">
     <div id="map"></div>
     <button class="side-toggle" id="sideToggle" title="文化列表" aria-label="文化列表">&#9776;</button>
+    <button class="edge-btn edge-l" id="framePrev" type="button" aria-label="上一帧" title="上一帧">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="edge-btn edge-r" id="frameNext" type="button" aria-label="下一帧" title="下一帧">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <div class="attr" id="attr"></div>
     <div class="toast" id="toast"></div>
     <div class="tip" id="tip">
@@ -1238,6 +1328,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </div>
   </div>
   <div class="side-mask" id="sideMask"></div>
+</div>
+
+<!-- 2026-12-31 年代选择器：左上角年代按钮 → 滚轮。桌面 popover、手机底部 sheet（CSS 控制） -->
+<div id="yearPicker" role="dialog" aria-label="选择年代">
+  <div class="yp-head"><span>选择年代</span>
+    <button class="yp-close" id="ypClose" type="button" aria-label="关闭">✕</button>
+  </div>
+  <div class="yp-body">
+    <div class="yp-wheel" id="ypWheel" tabindex="0" role="listbox" aria-label="年代列表"></div>
+    <div class="yp-slot" aria-hidden="true"></div>
+    <div class="yp-fade" aria-hidden="true"></div>
+  </div>
+  <div class="yp-foot">滚动选择 · 松手即切</div>
 </div>
 
 <script>/* @preserve
@@ -3592,6 +3695,12 @@ function updateAxis() {
   } else {
     bcTag.style.display = 'none';
   }
+  // 2026-12-31 手机端左右切帧：首/末帧禁用
+  var _fp = document.getElementById('framePrev'), _fn = document.getElementById('frameNext');
+  if (_fp) _fp.disabled = idx <= 0;
+  if (_fn) _fn.disabled = idx >= N - 1;
+  // 2026-12-31 年代选择器若开着：滚轮位置跟随当前帧（否则用左右键/按钮切帧后高亮会停住）
+  if (window.__syncYearPicker) window.__syncYearPicker();
 }
 
 /* 拖动 / 点击定位 */
@@ -3727,10 +3836,11 @@ document.getElementById('opacity').oninput = function (e) {
 document.addEventListener('keydown', function (e) {
   if (e.target.tagName === 'INPUT') return;
   if (e.key === ' ') { e.preventDefault(); document.getElementById('playBtn').click(); }
-  else if (e.key === 'ArrowRight') { e.preventDefault(); pause(); setIdx(idx + 1); }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); pause(); setIdx(idx - 1); }
-  else if (e.key === 'Home') { pause(); setIdx(0); }
-  else if (e.key === 'End') { pause(); setIdx(N - 1); }
+  else if (e.key === 'Escape') { if (window.__closeYearPicker) window.__closeYearPicker(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); pause(); if (window.__closeYearPicker) window.__closeYearPicker(); setIdx(idx + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); pause(); if (window.__closeYearPicker) window.__closeYearPicker(); setIdx(idx - 1); }
+  else if (e.key === 'Home') { pause(); if (window.__closeYearPicker) window.__closeYearPicker(); setIdx(0); }
+  else if (e.key === 'End') { pause(); if (window.__closeYearPicker) window.__closeYearPicker(); setIdx(N - 1); }
 });
 
 /* 窗口尺寸 */
@@ -3939,6 +4049,109 @@ map.on('zoomend', function () {
     var bp = bs.closest ? bs.closest('label') : null;
     if (bp) bp.style.display = 'none';
   }
+})();
+
+/* ---------------- 2026-12-31 年代选择器（左上角年代按钮 → 滚轮） ----------------
+   91 帧（20000→3000）逐项列出；原生 scroll + scroll-snap；滚动停止 130ms 才 setIdx
+   —— drawFrame 要重绘全部文化面，滚动中连触会卡。桌面=popover，手机=底部 sheet（CSS 管）。 */
+(function () {
+  var picker = document.getElementById('yearPicker');
+  var btn = document.getElementById('yearBtn');
+  var wheel = document.getElementById('ypWheel');
+  var closeBtn = document.getElementById('ypClose');
+  if (!picker || !btn || !wheel) return;
+
+  var ITEM_H = 44, opened = false, settle = null;
+
+  var html = '<div class="sp"></div>';
+  for (var i = 0; i < N; i++) {
+    var y = YEARS[i];
+    html += '<div class="it" data-i="' + i + '" role="option">'
+          + '<span class="yv">' + y + '</span><span>年前</span>'
+          + (y <= 4000 ? '<span class="bc">前 ' + (y - 1950) + ' 年</span>' : '')
+          + '</div>';
+  }
+  html += '<div class="sp"></div>';
+  wheel.innerHTML = html;
+  var items = wheel.querySelectorAll('.it');
+
+  function mark() {
+    var i = Math.max(0, Math.min(N - 1, Math.round(wheel.scrollTop / ITEM_H)));
+    for (var j = 0; j < items.length; j++) {
+      items[j].classList.toggle('on', j === i);
+      items[j].classList.toggle('near', Math.abs(j - i) === 1);
+    }
+    return i;
+  }
+  function place() {
+    if (window.matchMedia('(max-width:760px)').matches) {
+      picker.style.left = ''; picker.style.top = '';
+      return;
+    }
+    var r = btn.getBoundingClientRect();
+    picker.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 276)) + 'px';
+    picker.style.top = (r.bottom + 8) + 'px';
+  }
+  function open() {
+    if (opened) return;
+    opened = true;
+    place();
+    picker.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    wheel.scrollTop = idx * ITEM_H;
+    mark();
+  }
+  function close() {
+    if (!opened) return;
+    opened = false;
+    picker.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+  }
+  window.__closeYearPicker = close;
+  window.__syncYearPicker = function () {
+    if (!opened) return;
+    wheel.scrollTop = idx * ITEM_H;
+    mark();
+  };
+
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (opened) close(); else open();
+  });
+  if (closeBtn) closeBtn.addEventListener('click', function (e) { e.stopPropagation(); close(); });
+  document.addEventListener('click', function (e) {
+    if (!opened) return;
+    if (picker.contains(e.target) || btn.contains(e.target)) return;
+    close();
+  });
+
+  wheel.addEventListener('scroll', function () {
+    var i = mark();
+    clearTimeout(settle);
+    settle = setTimeout(function () {
+      if (i !== idx) setIdx(i, true);
+    }, 130);
+  }, { passive: true });
+
+  wheel.addEventListener('click', function (e) {
+    var it = e.target.closest ? e.target.closest('.it') : null;
+    if (!it) return;
+    wheel.scrollTo({ top: (+it.dataset.i) * ITEM_H, behavior: 'smooth' });
+  });
+
+  wheel.addEventListener('keydown', function (e) {
+    var cur = Math.round(wheel.scrollTop / ITEM_H);
+    if (e.key === 'ArrowDown') { e.preventDefault(); wheel.scrollTop = Math.min(N - 1, cur + 1) * ITEM_H; }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); wheel.scrollTop = Math.max(0, cur - 1) * ITEM_H; }
+  });
+})();
+
+/* ---------------- 2026-12-31 手机端左右切帧按钮 ---------------- */
+(function () {
+  var pv = document.getElementById('framePrev'), nx = document.getElementById('frameNext');
+  if (!pv || !nx) return;
+  pv.addEventListener('click', function () { pause(); setIdx(idx - 1, true); });
+  nx.addEventListener('click', function () { pause(); setIdx(idx + 1, true); });
 })();
 </script>
 </body>
