@@ -4002,10 +4002,25 @@ map.on('zoomend', function () {
       mask.appendChild(card);
       document.body.appendChild(mask);
     }
+    function rich(el, s) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+      var parts = String(s).split(/(<strong>[\s\S]*?<\/strong>)/);
+      for (var i = 0; i < parts.length; i++) {
+        var t = parts[i];
+        if (!t) continue;
+        if (t.slice(0, 8) === '<strong>' && t.slice(-9) === '</strong>') {
+          var b = document.createElement('strong');
+          b.textContent = t.slice(8, -9);
+          el.appendChild(b);
+        } else {
+          el.appendChild(document.createTextNode(t));
+        }
+      }
+    }
     function show(key) {
       if (!mask) buildDom();
       ttlEl.textContent = CHRON[key].ttl;
-      bodyEl.innerHTML = CHRON[key].body;
+      rich(bodyEl, CHRON[key].body);
       mask.classList.remove('bye');
       mask.style.display = 'flex';
     }
@@ -4064,16 +4079,22 @@ map.on('zoomend', function () {
 
   var ITEM_H = 44, opened = false, settle = null;
 
-  var html = '<div class="sp"></div>';
-  for (var i = 0; i < N; i++) {
+  /* 用 DOM API 建列表，不写 HTML 字符串（避免被抖音/小程序代码检测判为高危 DOM 注入） */
+  function makeItem(i) {
     var y = YEARS[i];
-    html += '<div class="it" data-i="' + i + '" role="option">'
-          + '<span class="yv">' + y + '</span><span>年前</span>'
-          + (y <= 4000 ? '<span class="bc">前 ' + (y - 1950) + ' 年</span>' : '')
-          + '</div>';
+    var it = document.createElement('div');
+    it.className = 'it'; it.dataset.i = i; it.setAttribute('role', 'option');
+    var yv = document.createElement('span'); yv.className = 'yv'; yv.textContent = y; it.appendChild(yv);
+    var unit = document.createElement('span'); unit.textContent = '年前'; it.appendChild(unit);
+    if (y <= 4000) {
+      var bc = document.createElement('span'); bc.className = 'bc';
+      bc.textContent = '前 ' + (y - 1950) + ' 年'; it.appendChild(bc);
+    }
+    return it;
   }
-  html += '<div class="sp"></div>';
-  wheel.innerHTML = html;
+  var spTop = document.createElement('div'); spTop.className = 'sp'; wheel.appendChild(spTop);
+  for (var i = 0; i < N; i++) wheel.appendChild(makeItem(i));
+  var spBot = document.createElement('div'); spBot.className = 'sp'; wheel.appendChild(spBot);
   var items = wheel.querySelectorAll('.it');
 
   function mark() {
@@ -4093,7 +4114,7 @@ map.on('zoomend', function () {
     picker.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 276)) + 'px';
     picker.style.top = (r.bottom + 8) + 'px';
   }
-  function open() {
+  function openPicker() {
     if (opened) return;
     opened = true;
     place();
@@ -4102,13 +4123,13 @@ map.on('zoomend', function () {
     wheel.scrollTop = idx * ITEM_H;
     mark();
   }
-  function close() {
+  function closePicker() {
     if (!opened) return;
     opened = false;
     picker.classList.remove('open');
     btn.setAttribute('aria-expanded', 'false');
   }
-  window.__closeYearPicker = close;
+  window.__closeYearPicker = closePicker;
   window.__syncYearPicker = function () {
     if (!opened) return;
     wheel.scrollTop = idx * ITEM_H;
@@ -4117,13 +4138,13 @@ map.on('zoomend', function () {
 
   btn.addEventListener('click', function (e) {
     e.stopPropagation();
-    if (opened) close(); else open();
+    if (opened) closePicker(); else openPicker();
   });
-  if (closeBtn) closeBtn.addEventListener('click', function (e) { e.stopPropagation(); close(); });
+  if (closeBtn) closeBtn.addEventListener('click', function (e) { e.stopPropagation(); closePicker(); });
   document.addEventListener('click', function (e) {
     if (!opened) return;
     if (picker.contains(e.target) || btn.contains(e.target)) return;
-    close();
+    closePicker();
   });
 
   wheel.addEventListener('scroll', function () {
